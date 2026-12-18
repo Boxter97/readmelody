@@ -63,7 +63,10 @@ html[data-theme="dark"] .logo img{content:url("logo-dark.png")}
 .stage .lvl small{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.02em}
 .stage .lvl .mx{font-size:12px;font-weight:800;color:#fff;background:var(--accent);border-radius:6px;padding:3px 6px;margin-left:4px;letter-spacing:.03em}
 html[data-theme="dark"] .stage .lvl .mx{color:#16181D}
-@media (max-width:720px){ .stage .lvl{justify-content:center;font-size:17px;margin-top:4px} .stage .lvl small{font-size:12px} }
+@media (max-width:720px){ .stage .lvl{justify-content:center;font-size:17px;margin-top:4px} .stage .lvl small{font-size:14px} }
+/* 휴대폰 최적화 (K 요청 2026-12-18) — 두 번 톡 확대를 꺼서 연달아 눌러도 바로 반응 (손가락 두 개 확대는 그대로) */
+*{touch-action:manipulation}
+@media (max-width:720px){ html input[type=range]{height:36px} .site-foot .in{font-size:14px} .site-foot .in a{padding:8px 0} }
 .stage .lvl{flex-wrap:wrap;row-gap:4px} .stage .lvl .tot{margin-left:auto;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
 @media (max-width:720px){ .stage .lvl{flex-wrap:wrap;row-gap:4px} .stage .lvl .tot{margin-left:0;flex-basis:100%;text-align:center;font-size:13px} }
 

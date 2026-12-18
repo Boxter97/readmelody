@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../theme.js?v=9"></script>
-<link rel="stylesheet" href="../theme.css?v=8">
+<link rel="stylesheet" href="../theme.css?v=9">
 <meta name="description" content="코드 찾기 · 코드 사전 · 트라이어드 · 보이싱 · 스케일을 기타 지판에서 보고 듣기">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="기타MT">
@@ -737,7 +737,8 @@ function tone(midi,t,len,vol=1){
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+0.004); g.gain.setValueAtTime(v,end); g.gain.setTargetAtTime(0,end,0.08);
   src.connect(g); g.connect(gout); src.start(t); src.stop(end+0.5); keep(src,end+0.5,g);
 }
-document.addEventListener('pointerdown',()=>loadSamples(),{once:true});   // 처음 누를 때 미리 받기 시작 (약 0.8MB)
+document.addEventListener('pointerdown',()=>loadSamples(),{once:true});
+(function(){ const go=()=>setTimeout(()=>{ try{ loadSamples(); }catch(e){} },600); if(document.readyState==='complete') go(); else addEventListener('load',go); })();   /* 페이지가 열리면 미리 받기 — 휴대폰에서 첫 터치 때 소리가 늦게 나서 안 눌린 것처럼 보이던 것 (K 제보 2026-12-18) */   // 처음 누를 때 미리 받기 시작 (약 0.8MB)
 async function ready(){ try{ await Promise.race([loadSamples(),new Promise(r=>setTimeout(r,2500))]); }catch(e){} }   // 처음 한 번 소리를 받음 (늦으면 계산 소리로)
 function stop(){
   timers.forEach(clearTimeout); timers=[];

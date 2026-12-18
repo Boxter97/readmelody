@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../theme.js?v=9"></script>
-<link rel="stylesheet" href="../theme.css?v=8">
+<link rel="stylesheet" href="../theme.css?v=9">
 <meta name="description" content="유명한 코드 진행을 반복해서 들으며 초견과 즉흥연주를 연습하는 페이지 (마이너 블루스 · 메이저 블루스 · 재즈 블루스 · 메이저 251 · 마이너 251)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="기타MT">
@@ -209,7 +209,7 @@ html.focus .btn{min-height:64px;font-size:21px}   /* 글씨를 줄이지 않으�
 }
 @media (max-width:1023.98px){ body:not(.ads-off) .ad-bottom{display:flex} }
 @container (max-width:760px){
-  .setgrid{grid-template-columns:1fr}
+  .setgrid{grid-template-columns:minmax(0,1fr)}
   #progs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .srow{grid-template-columns:minmax(0,1fr) auto} .srow .notes{grid-column:1 / -1;grid-row:2}
 }
