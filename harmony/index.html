@@ -107,6 +107,7 @@ h1.logo{font-family:var(--f-disp);font-weight:400;font-size:36px;letter-spacing:
 .seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
 .seg button{min-height:46px;padding:8px 16px;border:0;border-right:1.5px solid var(--line);background:var(--bg);font-size:17px;font-weight:500;color:var(--ink)}
 .seg button:last-child{border-right:0}
+#degs{display:flex;flex-wrap:nowrap;width:min(100%,520px)} #degs button{flex:1;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap} #degs button[data-v="all"]{flex:1.7}   /* 7단계 도수 고르기 (K 요청 2026-12-19) */
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:700}
 #keys button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:56px;padding:6px 13px;line-height:1.15}
 #keys .kl{font-size:18px;font-weight:700}
@@ -365,6 +366,7 @@ html[data-theme="dark"] .result.good{color:#2B55C9}
     </div>
     <div class="setbox" id="nameBox" aria-label="문제 설정"><h3>문제</h3>
       <div class="setrow"><span class="label">표기</span><div class="seg" id="names"></div><span class="setnote" id="nameNote"></span></div>
+      <div class="setrow" id="degRow" hidden><span class="label">도수</span><div class="seg" id="degs"></div><span class="setnote" id="degNote"></span></div>
     </div>
   </section>
 
@@ -472,6 +474,7 @@ const store={get(k,d){try{const v=localStorage.getItem('hm-'+k);return v==null?d
 try{ const KEEP=['done']; Object.keys(localStorage).forEach(k=>{ if(k.startsWith('hm-')&&!KEEP.includes(k.slice(3))) localStorage.removeItem(k); }); }catch(e){}
 let sel=1; /* 들어올 때마다 첫 카드 (K 요청 2026-11-21) */ if(sel!==0&&!LEVELS[sel-1]) sel=1;   // 0 = 랜덤
 let mode=store.get('mode','easy'); if(mode!=='hard') mode='easy';
+let degs=[];   /* 7단계 도수 고르기: 비어 있으면 전체 (기억 안 함 — 들어올 때 처음으로) */
 let sys=store.get('names','sol'); if(sys!=='let') sys='sol';        // 문제 표기: 계이름(처음) · 음이름
 let done=store.get('done',null); if(!done||typeof done!=='object'||!done.easy) done={easy:{},hard:{}};
 let q=null, answered=false, pick={root:null,acc:0,type:null}, tally={n:0,ok:0};
@@ -533,12 +536,12 @@ const mk={
     }
   },
   7(){                                                 // 다이어토닉
-    const sev=hard(), maxAcc=hard()?6:3;
+    const sev=hard(), maxAcc=hard()?6:3, pool=degs.length?degs:[0,1,2,3,4,5,6];   /* 도수를 고르면 그 도수만 (K 요청 2026-12-19) */
     const keys=[];
     for(let i=0;i<=maxAcc;i++){ keys.push(SHARP_KEYS[i]); if(i) keys.push(FLAT_KEYS[i]); }
     for(let t=0;t<200;t++){
-      const k=rnd(keys), d=Math.floor(Math.random()*7), sc=keyScale(k), r=sc[d], ty=(sev?DIA7:DIA3)[d], cn=chordName(r,ty);
-      const kn=nm(k,'let'), dir=Math.random()<.5;
+      const k=rnd(keys), d=rnd(pool), sc=keyScale(k), r=sc[d], ty=(sev?DIA7:DIA3)[d], cn=chordName(r,ty);
+      const kn=nm(k,'let'), dir=pool.length<2||Math.random()<.5;   /* 도수 하나만 고르면 '몇 번째' 문제는 답이 늘 같아서 '○ 코드는?'만 */
       const id=kn+d+dir; if(id===lastKey) continue; lastKey=id;
       const expl=kn+' 메이저 스케일: '+sc.map((n,i)=>i===d?'<b>'+nm(n,sys)+'</b>':nm(n,sys)).join(' · ')+'<br>'+ROM[d]+'번째 음 <b>'+nm(r,sys)+'</b>에서 3도씩 쌓기 → <b>'+cn+'</b> = <b>'+romOf(d,ty)+'</b>';
       if(dir) return {lv:7,kind:'chord',types:sev?['M7','m7','7','m7♭5']:['M','m','dim'],ask:kn+' 키의 '+ROM[d]+' 코드는?'+(sev?' (7th)':''),
@@ -688,6 +691,7 @@ function buildUI(){
   buildCards();
   segButtons('modes',['easy','hard'],v=>v==='easy'?'Easy':'Hard');
   segButtons('names',['sol','let'],v=>v==='sol'?'계이름 (도레미)':'음이름 (CDE)');
+  segButtons('degs',['all',0,1,2,3,4,5,6],v=>v==='all'?'전체':ROM[v]);
   const sync=()=>{
     document.body.classList.toggle('hard',hard());
     syncCards(); updDesc();
@@ -695,12 +699,16 @@ function buildUI(){
     $('names').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===sys));
     const off=sel===1;                                  // 1단계는 계이름 ↔ 음이름을 묻는 문제라 표기를 안 씀
     $('nameBox').classList.toggle('off',off); $('names').querySelectorAll('button').forEach(b=>b.disabled=off);
+    $('degRow').hidden=sel!==7;
+    $('degs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='all'?!degs.length:degs.includes(+b.dataset.v)));
+    $('degNote').textContent=!degs.length?'모든 도수가 섞여 나와요':degs.length===1?ROM[degs[0]]+' 코드만 나와요':'고른 도수만 섞여 나와요 ('+degs.map(d=>ROM[d]).join(' · ')+')';
     $('nameNote').textContent=off?'1단계는 계이름 · 음이름이 번갈아 나와요':'문제의 음을 이 이름으로 보여 줘요 (코드 · 키 이름은 늘 음이름)';
   };
   const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);sync();fresh();});
   on('levels',v=>{sel=+v;store.set('level',sel);tally={n:0,ok:0}});
   on('modes',v=>{mode=v;store.set('mode',mode);tally={n:0,ok:0}});
   on('names',v=>{sys=v;store.set('names',sys)});
+  on('degs',v=>{ if(v==='all') degs=[]; else { const d=+v; degs=degs.includes(d)?degs.filter(x=>x!==d):[...degs,d].sort((a,b)=>a-b); if(degs.length===7) degs=[]; } tally={n:0,ok:0}; });
   $('pads').addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b||answered) return;
     if(b.dataset.acc!=null){ const a=+b.dataset.acc; pick.acc=pick.acc===a?0:a; if(pick.root) pick.root=N(pick.root.L,pick.acc); syncPick(); return; }

@@ -457,8 +457,10 @@ html[data-theme="dark"] .metro.xmas .dial .playic svg{fill:#fff}
 .metro.xmas .dial .bigic::before{top:-16px;width:22%;height:20px;border-radius:5px 5px 3px 3px}
 .metro.xmas .dial .bigic::after{top:-32px;width:22px;height:22px;border-width:3px}
 .metro.xmas .dial .bigic svg{width:30%;height:30%}
-.metro.xmas .dial:has(.dialplay:hover) .bpmbox{opacity:0}
-.metro.xmas .dial .dialplay:hover .bigic{transform:translate(-50%,-50%) scale(1)}
+@media (hover:hover) and (pointer:fine){   /* 컴퓨터만 — 휴대폰은 누른 뒤 '마우스 올림'이 남아서 숫자가 사라졌음 (K 제보 2026-12-19) */
+  .metro.xmas .dial:has(.dialplay:hover) .bpmbox{opacity:0}
+  .metro.xmas .dial .dialplay:hover .bigic{transform:translate(-50%,-50%) scale(1)}
+}
 .metro.xmas .dial .pile{fill:#FFFFFF;stroke:#AFC3E3;stroke-width:1.5;filter:drop-shadow(0 -3px 4px rgba(43,85,201,.18))}
 .metro.xmas .dial .flakes circle{fill:#FFFFFF;stroke:rgba(43,85,201,.35);stroke-width:.7;animation:snow calc(var(--wv)*var(--k)*1.6) linear infinite;animation-delay:var(--dl)}
 @keyframes snow{0%{transform:translate(0,10px)}25%{transform:translate(var(--sw),85px)}50%{transform:translate(0,160px)}75%{transform:translate(calc(var(--sw)*-1),235px)}100%{transform:translate(0,310px)}}

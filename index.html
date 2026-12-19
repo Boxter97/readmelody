@@ -978,7 +978,7 @@ function updateMeta(){
   $('meta').innerHTML=`<span>키 <b>${song.key.label}</b>${kn?' ('+(ksh?'♯':'♭')+kn+')':''}</span><span>박자 <b>${meter}</b></span><span>단계 <b>${sel===0?'랜덤':level}</b></span><span>모드 <b>${mode==='hard'?'Hard':'Easy'}</b></span>`;
 }
 /* 크게 보기 */
-let focusOn=false;
+let focusOn=false, focusY=0;
 function fitFocus(w,h){
   const svg=$('score');
   if(!focusOn){ svg.style.width=''; return; }
@@ -987,7 +987,9 @@ function fitFocus(w,h){
 }
 function setFocus(on){
   if(on===focusOn) return;
+  if(on) focusY=scrollY;   /* 닫으면 보던 자리로 (K 제보 2026-12-19 "누르면 맨 위로 올라감") */
   focusOn=on; document.documentElement.classList.toggle('focus',on);
+  if(!on){ const y=focusY; [0,120,400].forEach(t=>setTimeout(()=>scrollTo(0,y),t)); }
   $('focusBtn').setAttribute('aria-pressed',on); $('focusTxt').textContent=on?'닫기':'크게 보기';
   $('focusIcon').innerHTML=on?'<path d="M6 6l12 12M18 6L6 18"/>':'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>';
   const fs=document.fullscreenElement;
