@@ -344,12 +344,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 #cqSel button{min-width:64px}
 #trMultiBox,#vMultiBox,#mixBox,.scsel .seg.acc{margin-left:10px}
 /* 스케일 합치기 (K 요청 2026-12-21): 두 스케일 공통 음 = 검정, 첫 스케일에만 = 파랑, 둘째 스케일에만 = 빨강 (보이싱 · 트라이어드 색과 같음) */
-#fb .fdot.mx0 .c{stroke:var(--vc0);stroke-width:2.6} #fb .fdot.mx0 text{fill:var(--vc0)}
-#fb .fdot.mx1 .c{stroke:var(--vc1);stroke-width:2.6} #fb .fdot.mx1 text{fill:var(--vc1)}
-.note.mx0{border-color:var(--vc0);border-width:2.5px} .note.mx0 b,.note.mx0 span{color:var(--vc0)}
-.note.mx1{border-color:var(--vc1);border-width:2.5px} .note.mx1 b,.note.mx1 span{color:var(--vc1)}
-.legend i.mx0{border:2.5px solid var(--vc0);background:var(--bg)} .legend i.mx1{border:2.5px solid var(--vc1);background:var(--bg)} .legend i.mxc{border:1.6px solid var(--ink);background:var(--bg)}
-.mxbar{display:inline-block;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--vc0);margin-right:8px;vertical-align:-1px} .mxbar.b{border-color:var(--vc1)}
+#fb .fdot.mx0 .c{fill:var(--vc0);stroke:var(--vc0)} #fb .fdot.mx0 text{fill:#fff}
+#fb .fdot.mx1 .c{fill:var(--vc1);stroke:var(--vc1)} #fb .fdot.mx1 text{fill:#fff}
+#fb.mix .fdot.root .c{fill:var(--ink);stroke:var(--ink)} #fb.mix .fdot.root text{fill:var(--bg)}   /* 합치기 중 근음은 검정 — 파랑 음과 안 헷갈리게 (시안 1, K 2026-12-21) */
+.note.mx0{border-color:var(--vc0);background:var(--vc0)} .note.mx0 b,.note.mx0 span{color:#fff}
+.note.mx1{border-color:var(--vc1);background:var(--vc1)} .note.mx1 b,.note.mx1 span{color:#fff}
+.legend i.mx0{border:1.5px solid var(--vc0);background:var(--vc0)} .legend i.mx1{border:1.5px solid var(--vc1);background:var(--vc1)} .legend i.mxc{border:1.6px solid var(--ink);background:var(--bg)} .legend i.mxr{border:1.5px solid var(--ink);background:var(--ink)}
+.mxbar{display:inline-block;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--vc0);background:var(--vc0);margin-right:8px;vertical-align:-1px} .mxbar.b{border-color:var(--vc1);background:var(--vc1)}
 .scsel .seg.acc button{min-width:52px;font-size:19px}
 #rootSel button,#trRoot button,#crSel button{min-width:52px}
 #scSel button{min-width:92px}
@@ -762,6 +763,15 @@ const at=(c,t,fn)=>timers.push(setTimeout(fn,Math.max(0,(t-c.currentTime)*1000))
 /* ---------- 지판 ---------- */
 const OPEN=[40,45,50,55,59,64], FRETS=15;
 /* 포지션 = 펜타토닉 박스 1~5 (즉흥연주와 같음). 펜타토닉이 아닌 음은 그 박스 칸 안에 있는 자리에 넣음 */
+/* 메이저 1포지션 (K 요청 2026-12-21 "7부터 시작하지 말고 7 빼, 1부터"): 6번 · 1번 줄의 근음 왼쪽 7을 빼고 근음부터. 메이저 스케일만 (모드 · 아이오니안은 그대로) */
+function scBoxes(sc,rpc){
+  const bx=fbBoxes(sc,rpc); if(sc.id!=='major') return bx;
+  const b=bx[0], pcOf=(st,f)=>((OPEN[st]+f-rpc)%12+12)%12, set=new Set(b.set);
+  [0,5].forEach(st=>{ const fs=[...set].filter(k=>+k.split('-')[0]===st).map(k=>+k.split('-')[1]), rf=fs.filter(f=>pcOf(st,f)===0);
+    if(rf.length) fs.forEach(f=>{ if(pcOf(st,f)===11&&f<Math.min(...rf)) set.delete(st+'-'+f); }); });
+  const fs=[...set].map(k=>+k.split('-')[1]);
+  bx[0]={lo:Math.min(...fs),hi:Math.max(...fs),set}; return bx;
+}
 function fbBoxes(sc,rpc){
   // 디미니쉬 (K 요청 2026-11-19): 3프렛마다 같은 모양이 반복돼서 포지션 4개. 1포지션 = 6번 줄 근음 자리부터 5프렛 칸, 다음 포지션은 3프렛씩 위 (15프렛을 넘으면 12프렛 아래로). 칸 안의 스케일 음을 모두, 3 · 2번 줄에서 겹치는 같은 음은 2번 줄 쪽만
   if(sc.dim){
@@ -854,7 +864,7 @@ function scaleModel(){
   if(mixOn()) return mixModel();
   const sc=SC(), r=scRoot(), map={}, dots=[];
   sc.iv.forEach(([k,s,d,blue],i)=>{ map[(r.pc+s)%12]={i,d,blue,root:s===0,name:krName(spell(r,k,s))}; });
-  const box=fbPos&&!scMix?fbBoxes(sc,r.pc)[fbPos-1]:null;   // 합치기를 켜면 포지션 없이 전체
+  const box=fbPos&&!scMix?scBoxes(sc,r.pc)[fbPos-1]:null;   // 합치기를 켜면 포지션 없이 전체
   for(let st=0;st<6;st++) for(let f=0;f<=FRETS;f++){ const m=OPEN[st]+f, n=map[m%12]; if(!n) continue;
     dots.push({st,f,m,k:n.i,d:n.d,name:n.name,root:n.root,blue:n.blue,dim:box&&!box.set.has(st+'-'+f)}); }
   return {dots,mutes:[],band:box};
@@ -900,7 +910,7 @@ function drawFB(){
     const cls='fdot'+(n.root?' root':n.blue?' blue':n.ten?' ten':n.mx>=0?' mx'+n.mx:'')+(n.dim?' dim':'');
     h+=`<g class="${cls}" data-m="${n.m}" data-k="${n.k}" data-p="${n.st}-${n.f}" transform="translate(${fx(n.f)} ${sy(n.st)})"><circle class="bk" r="15.5"/><circle class="c" r="15.5"/><text${(fbLab==='name'?n.name:n.d).length>2?' class="sm"':''}>${fbLab==='name'?n.name:n.d}</text></g>`;
   });
-  const svg=$('fb'); svg.setAttribute('viewBox',`0 0 ${WD} ${H}`); svg.innerHTML=h;
+  const svg=$('fb'); svg.setAttribute('viewBox',`0 0 ${WD} ${H}`); svg.innerHTML=h; svg.classList.toggle('mix',tab==='scale'&&mixOn());
   const wrap=$('fbWrap');
   requestAnimationFrame(()=>{ const over=wrap.scrollWidth>wrap.clientWidth+2; $('fbHint').hidden=!over;
     if(over){ const k=svg.getBoundingClientRect().width/WD; wrap.scrollLeft=box?Math.max(0,(box.lo===0?0:X0+(box.lo-1)*W)*k-24):0; } });
@@ -1490,7 +1500,7 @@ function render(){
     if(mixOn()){
       const [a,b]=MXS(), pa=new Set(a.iv.map(x=>x[1]%12)), pb=new Set(b.iv.map(x=>x[1]%12));
       $('boxHint').textContent='합치기: 종류를 두 개 고르면 한 지판에 같이 보여요. 세 번째를 누르면 먼저 고른 것이 빠져요. 다른 묶음의 스케일도 합칠 수 있어요';
-      $('legend').innerHTML=`<span><i class="lr"></i>근음</span><span><i class="mxc"></i>두 스케일 모두</span><span><i class="mx0"></i>${a.name}에만</span><span><i class="mx1"></i>${b.name}에만</span>`;
+      $('legend').innerHTML=`<span><i class="mxr"></i>근음</span><span><i class="mxc"></i>두 스케일 모두</span><span><i class="mx0"></i>${a.name}에만</span><span><i class="mx1"></i>${b.name}에만</span>`;
       const chipsMx=(sc,other,j)=>sc.iv.map(([k,s,d])=>`<span class="note${s===0?' root':other.has(s%12)?'':' mx'+j}"><b>${krName(spell(r,k,s))}</b><span>${d}</span></span>`).join('');
       $('scaleRows').innerHTML=[[a,pb],[b,pa]].map(([sc,other],j)=>`<div class="srow"><div class="sname"><span class="mxbar${j?' b':''}"></span>${r.label} ${sc.name}<small>${sc.sub}</small></div><div class="notes" data-j="${j}">${chipsMx(sc,other,j)}</div><button type="button" class="btn sbtn hearMx" data-j="${j}">${PLAY}</button></div>`).join('');
     }else{
@@ -1535,7 +1545,7 @@ async function hearScale(){
   stop(); audio(); await ready();
   const a=audio(), sc=SC(), r=scRoot(), base=40+((r.pc-4)%12+12)%12;   // 6번 줄에서 가장 낮은 근음부터
   if(fbPos&&!scMix){                        // 포지션: 그 박스 안에서 낮은 음 → 높은 음 → 다시 내려옴
-    const box=fbBoxes(sc,r.pc)[fbPos-1], seen=new Set(), ok=new Set(sc.iv.map(x=>(r.pc+x[1])%12));
+    const box=scBoxes(sc,r.pc)[fbPos-1], seen=new Set(), ok=new Set(sc.iv.map(x=>(r.pc+x[1])%12));
     const up=[...box.set].map(x=>x.split('-').map(Number)).map(([st,f])=>[OPEN[st]+f,st,f]).filter(x=>ok.has(x[0]%12))
       .sort((p,q)=>p[0]-q[0]||p[1]-q[1]).filter(x=>!seen.has(x[0])&&seen.add(x[0]));
     const seq=up.concat(up.slice(0,-1).reverse()), st2=0.28; let t=a.currentTime+0.08;
