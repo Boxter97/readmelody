@@ -342,7 +342,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 #triRows{border-top:1.5px solid var(--line)}
 .scsel .seg button:disabled{opacity:.32;cursor:default}
 #cqSel button{min-width:64px}
-#trMultiBox,#vMultiBox,.scsel .seg.acc{margin-left:10px}
+#trMultiBox,#vMultiBox,#mixBox,.scsel .seg.acc{margin-left:10px}
+/* 스케일 합치기 (K 요청 2026-12-21): 두 스케일 공통 음 = 검정, 첫 스케일에만 = 파랑, 둘째 스케일에만 = 빨강 (보이싱 · 트라이어드 색과 같음) */
+#fb .fdot.mx0 .c{stroke:var(--vc0);stroke-width:2.6} #fb .fdot.mx0 text{fill:var(--vc0)}
+#fb .fdot.mx1 .c{stroke:var(--vc1);stroke-width:2.6} #fb .fdot.mx1 text{fill:var(--vc1)}
+.note.mx0{border-color:var(--vc0);border-width:2.5px} .note.mx0 b,.note.mx0 span{color:var(--vc0)}
+.note.mx1{border-color:var(--vc1);border-width:2.5px} .note.mx1 b,.note.mx1 span{color:var(--vc1)}
+.legend i.mx0{border:2.5px solid var(--vc0);background:var(--bg)} .legend i.mx1{border:2.5px solid var(--vc1);background:var(--bg)} .legend i.mxc{border:1.6px solid var(--ink);background:var(--bg)}
+.mxbar{display:inline-block;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--vc0);margin-right:8px;vertical-align:-1px} .mxbar.b{border-color:var(--vc1)}
 .scsel .seg.acc button{min-width:52px;font-size:19px}
 #rootSel button,#trRoot button,#crSel button{min-width:52px}
 #scSel button{min-width:92px}
@@ -428,7 +435,7 @@ html[data-theme="dark"]{--vc0:#6C8CFF;--vc1:#FF6B6B;--vc2:#FFB020;--vc3:#40C057}
   .scales .scsel .seg{display:grid;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(4,minmax(0,1fr));flex:none}
   .scales .scsel .seg button{padding:6px 4px;font-size:16px;line-height:1.25;word-break:keep-all;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);margin:0 -1.5px -1.5px 0}
   #crSel{grid-template-columns:repeat(7,minmax(0,1fr))} #cgSel{grid-template-columns:repeat(3,minmax(0,1fr))} #cqSel{grid-template-columns:repeat(var(--qn,4),minmax(0,1fr))} #cqSel[data-n="6"]{--qn:3} #cbSel{grid-template-columns:repeat(2,minmax(0,1fr))} #cqSel button{font-size:15px;padding:6px 1px} #rootSel,#trRoot,#vrSel{grid-template-columns:repeat(7,minmax(0,1fr))} .scales .scsel .seg.acc{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))} #scSel{grid-template-columns:repeat(5,minmax(0,1fr))} #scSel button{min-width:0;padding-left:1px;padding-right:1px} #mdSel[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))} #mdSel[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))} #mdSel[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))} #mdSel[data-n="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .scales .scsel #trMultiBox,.scales .scsel #vMultiBox{margin:0;grid-template-columns:minmax(0,1fr)}
+  .scales .scsel #trMultiBox,.scales .scsel #vMultiBox,.scales .scsel #mixBox{margin:0;grid-template-columns:minmax(0,1fr)}
   #arRoot{grid-template-columns:repeat(7,minmax(0,1fr))} #arQual{grid-template-columns:repeat(4,minmax(0,1fr))} #arQual button{font-size:15px;padding:6px 1px} #arShape{grid-template-columns:repeat(3,minmax(0,1fr))}
   .minis{gap:10px}
 }
@@ -477,7 +484,7 @@ html[data-theme="dark"]{--vc0:#6C8CFF;--vc1:#FF6B6B;--vc2:#FFB020;--vc3:#40C057}
 
     <div id="scaleCtl" hidden>
       <div class="scsel field"><span class="label">근음</span><div class="seg" id="rootSel" role="group" aria-label="근음"></div><div class="seg acc" id="rootAcc" role="group" aria-label="올림 · 내림"><button type="button" data-v="1" aria-label="샵 (반음 올림)">♯</button><button type="button" data-v="-1" aria-label="플랫 (반음 내림)">♭</button></div></div>
-      <div class="scsel field"><span class="label">스케일</span><div class="seg" id="scSel" role="group" aria-label="스케일 고르기"></div></div>
+      <div class="scsel field"><span class="label">스케일</span><div class="seg" id="scSel" role="group" aria-label="스케일 고르기"></div><div class="seg" id="mixBox"><button type="button" id="mixBtn" aria-pressed="false">합치기</button></div></div>
       <div class="scsel field" id="mdField"><span class="label">종류</span><div class="seg" id="mdSel" role="group" aria-label="스케일 종류 고르기"></div></div>
     </div>
 
@@ -662,6 +669,10 @@ let cQual=store.get('cqual',''); if(!QORD.includes(cQual)) cQual='';
 const cgOf=q=>CGRP.find(g=>g.qs.includes(q));
 let cInv=0;          // 베이스 (전위 · 분수코드, K 요청 2026-11-17 "전위 코드까지")
 let scId=store.get('sc','major'); if(!ALLSC.some(s=>s.id===scId)) scId='major';
+/* 스케일 합치기 (K 요청 2026-12-21 "메이저 펜타토닉 마이너 펜타토닉 누르면 두 개 스케일이 같이"): 켜면 종류를 두 개까지 고름. 세 번째를 누르면 먼저 고른 것이 빠짐. 기억 안 함 */
+let scMix=false, mixIds=[scId], viewCat=null;
+const mixOn=()=>scMix&&mixIds.length===2;
+const MXS=()=>mixIds.map(id=>ALLSC.find(s=>s.id===id));
 const oldRoot=(key,minor,def)=>{ const v=store.get(key,null); return v>=0&&v<12&&v!==null?(minor?ROOTS_MIN:ROOTS_MAJ)[v]:def; };
 const rootState=(kl,ka,old)=>{ let l=store.get(kl,null), a=store.get(ka,null); if(!(l>=0&&l<7)||l===null||![ -1,0,1].includes(a)){ l=old[0]; a=old[1]; } return [l,a]; };
 let [scL,scA]=rootState('rootl','roota',oldRoot('root',false,[0,0]));        // 스케일 근음: 글자(0=C) + 올림/내림(1 · 0 · -1)
@@ -831,10 +842,19 @@ function chordModel(c){
   const fs=dots.map(d=>d.f);
   return {dots,mutes,barre:c.barre,band:{lo:Math.min(...fs),hi:Math.max(...fs,3)}};
 }
+function mixModel(){              // 두 스케일을 한 지판에: 공통 음은 검정, 한쪽에만 있는 음은 그 스케일 색 (도수 글자는 첫 스케일 기준)
+  const r=scRoot(), map={}, dots=[];
+  MXS().forEach((sc,j)=>sc.iv.forEach(([k,s,d])=>{ const pc=(r.pc+s)%12;
+    if(map[pc]) map[pc].in.push(j); else map[pc]={d,root:s===0,name:krName(spell(r,k,s)),in:[j]}; }));
+  for(let st=0;st<6;st++) for(let f=0;f<=FRETS;f++){ const m=OPEN[st]+f, pc=m%12, n=map[pc]; if(!n) continue;
+    dots.push({st,f,m,k:pc,d:n.d,name:n.name,root:n.root,mx:n.in.length===1?n.in[0]:-1}); }
+  return {dots,mutes:[],band:null};
+}
 function scaleModel(){
+  if(mixOn()) return mixModel();
   const sc=SC(), r=scRoot(), map={}, dots=[];
   sc.iv.forEach(([k,s,d,blue],i)=>{ map[(r.pc+s)%12]={i,d,blue,root:s===0,name:krName(spell(r,k,s))}; });
-  const box=fbPos?fbBoxes(sc,r.pc)[fbPos-1]:null;
+  const box=fbPos&&!scMix?fbBoxes(sc,r.pc)[fbPos-1]:null;   // 합치기를 켜면 포지션 없이 전체
   for(let st=0;st<6;st++) for(let f=0;f<=FRETS;f++){ const m=OPEN[st]+f, n=map[m%12]; if(!n) continue;
     dots.push({st,f,m,k:n.i,d:n.d,name:n.name,root:n.root,blue:n.blue,dim:box&&!box.set.has(st+'-'+f)}); }
   return {dots,mutes:[],band:box};
@@ -877,7 +897,7 @@ function drawFB(){
   if(md.barre){ const [f,a,b]=md.barre; h+=`<rect class="fbarre" x="${fx(f)-19}" y="${sy(b)-19}" width="38" height="${sy(a)-sy(b)+38}" rx="19"/>`; }
   md.mutes.forEach(st=>{ h+=`<path class="fmute" d="M${fx(0)-7} ${sy(st)-7}l14 14M${fx(0)+7} ${sy(st)-7}l-14 14"/>`; });
   md.dots.forEach(n=>{
-    const cls='fdot'+(n.root?' root':n.blue?' blue':n.ten?' ten':'')+(n.dim?' dim':'');
+    const cls='fdot'+(n.root?' root':n.blue?' blue':n.ten?' ten':n.mx>=0?' mx'+n.mx:'')+(n.dim?' dim':'');
     h+=`<g class="${cls}" data-m="${n.m}" data-k="${n.k}" data-p="${n.st}-${n.f}" transform="translate(${fx(n.f)} ${sy(n.st)})"><circle class="bk" r="15.5"/><circle class="c" r="15.5"/><text${(fbLab==='name'?n.name:n.d).length>2?' class="sm"':''}>${fbLab==='name'?n.name:n.d}</text></g>`;
   });
   const svg=$('fb'); svg.setAttribute('viewBox',`0 0 ${WD} ${H}`); svg.innerHTML=h;
@@ -1461,12 +1481,23 @@ function render(){
     $('boxTitle').textContent='스케일'; $('boxHint').textContent='근음(♯ · ♭은 오른쪽에서 체크)과 스케일을 고르면 지판에 음이 나와요. 포지션을 고르면 그 자리만 진하게 보여요';
     $('rootSel').innerHTML=LETTERS.map((l,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===scL}">${l}</button>`).join('');
     $('rootAcc').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===scA));
-    const cat=catOf(scId);
+    const cat=scMix?(viewCat||catOf(mixIds[mixIds.length-1])):catOf(scId);
+    $('mixBtn').setAttribute('aria-pressed',scMix);
+    $('posField').hidden=scMix;   // 합치기 중에는 포지션 없음 (전체만)
     $('scSel').innerHTML=CATS.map(x=>`<button type="button" data-v="${x.id}" aria-pressed="${x===cat}">${x.name}</button>`).join('');
-    $('mdField').hidden=cat.items.length<2; $('mdSel').dataset.n=cat.items.length;
-    $('mdSel').innerHTML=cat.items.map(([id,t])=>`<button type="button" data-v="${id}" aria-pressed="${id===scId}">${t}</button>`).join('');
-    $('legend').innerHTML='<span><i class="lr"></i>근음</span>'+(sc.mark?`<span><i></i>${sc.mark}</span>`:'')+'<span>점을 누르면 그 음이 나요</span>';
-    $('scaleRows').innerHTML=`<div class="srow"><div class="sname">${r.label} ${sc.name}<small>${sc.sub}</small></div><div class="notes">${noteChips(r,sc.iv)}</div><button type="button" class="btn sbtn" id="hear">${PLAY}</button></div>`;
+    $('mdField').hidden=!scMix&&cat.items.length<2; $('mdSel').dataset.n=cat.items.length;   // 합치기 중에는 메이저도 종류 줄에서 고름
+    $('mdSel').innerHTML=cat.items.map(([id,t])=>{ return `<button type="button" data-v="${id}" aria-pressed="${scMix?mixIds.includes(id):id===scId}">${t}</button>`; }).join('');
+    if(mixOn()){
+      const [a,b]=MXS(), pa=new Set(a.iv.map(x=>x[1]%12)), pb=new Set(b.iv.map(x=>x[1]%12));
+      $('boxHint').textContent='합치기: 종류를 두 개 고르면 한 지판에 같이 보여요. 세 번째를 누르면 먼저 고른 것이 빠져요. 다른 묶음의 스케일도 합칠 수 있어요';
+      $('legend').innerHTML=`<span><i class="lr"></i>근음</span><span><i class="mxc"></i>두 스케일 모두</span><span><i class="mx0"></i>${a.name}에만</span><span><i class="mx1"></i>${b.name}에만</span>`;
+      const chipsMx=(sc,other,j)=>sc.iv.map(([k,s,d])=>`<span class="note${s===0?' root':other.has(s%12)?'':' mx'+j}"><b>${krName(spell(r,k,s))}</b><span>${d}</span></span>`).join('');
+      $('scaleRows').innerHTML=[[a,pb],[b,pa]].map(([sc,other],j)=>`<div class="srow"><div class="sname"><span class="mxbar${j?' b':''}"></span>${r.label} ${sc.name}<small>${sc.sub}</small></div><div class="notes" data-j="${j}">${chipsMx(sc,other,j)}</div><button type="button" class="btn sbtn hearMx" data-j="${j}">${PLAY}</button></div>`).join('');
+    }else{
+      if(scMix) $('boxHint').textContent='합치기: 종류를 하나 더 고르면 두 스케일이 한 지판에 같이 보여요';
+      $('legend').innerHTML='<span><i class="lr"></i>근음</span>'+(sc.mark?`<span><i></i>${sc.mark}</span>`:'')+'<span>점을 누르면 그 음이 나요</span>';
+      $('scaleRows').innerHTML=`<div class="srow"><div class="sname">${r.label} ${sc.name}<small>${sc.sub}</small></div><div class="notes">${noteChips(r,sc.iv)}</div><button type="button" class="btn sbtn" id="hear">${PLAY}</button></div>`;
+    }
   }
   { const p5=$('fbPos').querySelector('[data-v="5"]'), dm=!isC&&!isT&&!isV&&!isF&&!isA&&!isS&&SC().dim; p5.hidden=!!dm; if(dm&&fbPos===5){ fbPos=4; store.set('fbpos',4); } }   // 디미니쉬는 포지션 4개
   $('fbPos').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===fbPos));
@@ -1503,7 +1534,7 @@ async function hearScale(){
   if(tab==='arp') return hearArp();
   stop(); audio(); await ready();
   const a=audio(), sc=SC(), r=scRoot(), base=40+((r.pc-4)%12+12)%12;   // 6번 줄에서 가장 낮은 근음부터
-  if(fbPos){                        // 포지션: 그 박스 안에서 낮은 음 → 높은 음 → 다시 내려옴
+  if(fbPos&&!scMix){                        // 포지션: 그 박스 안에서 낮은 음 → 높은 음 → 다시 내려옴
     const box=fbBoxes(sc,r.pc)[fbPos-1], seen=new Set(), ok=new Set(sc.iv.map(x=>(r.pc+x[1])%12));
     const up=[...box.set].map(x=>x.split('-').map(Number)).map(([st,f])=>[OPEN[st]+f,st,f]).filter(x=>ok.has(x[0]%12))
       .sort((p,q)=>p[0]-q[0]||p[1]-q[1]).filter(x=>!seen.has(x[0])&&seen.add(x[0]));
@@ -1515,6 +1546,16 @@ async function hearScale(){
   const step=0.32, seq=sc.iv.map((x,k)=>[base+x[1],k]).concat([[base+12,0]]); let t=a.currentTime+0.08;
   seq.forEach(([m,k],j)=>{ tone(m,t+j*step,step*1.8,0.8); at(a,t+j*step,()=>light(k)); });
   at(a,t+seq.length*step,()=>light(-1));
+}
+async function hearMix(j){       // 합치기: 그 스케일만 6번 줄 가장 낮은 근음부터 한 옥타브 (지판은 같은 음을 모두 켬)
+  stop(); audio(); await ready();
+  const a=audio(), sc=MXS()[j], r=scRoot(), base=40+((r.pc-4)%12+12)%12, step=0.32;
+  const row=document.querySelectorAll('#scaleRows .notes')[j], cs=row?row.querySelectorAll('.note'):[];
+  const lit=(k,pc)=>{ document.querySelectorAll('#scaleRows .note').forEach(n=>n.classList.remove('on')); if(cs[k]) cs[k].classList.add('on');
+    document.querySelectorAll('#fb .fdot').forEach(g=>g.classList.toggle('on',pc>=0&&+g.dataset.k===pc)); };
+  const seq=sc.iv.map((x,k)=>[base+x[1],k]).concat([[base+12,0]]); let t=a.currentTime+0.08;
+  seq.forEach(([m,k],i)=>{ tone(m,t+i*step,step*1.8,0.8); at(a,t+i*step,()=>lit(k,m%12)); });
+  at(a,t+seq.length*step,()=>lit(-1,-1));
 }
 function buildUI(){
   const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();fn(b.dataset.v,b);render();});
@@ -1543,11 +1584,18 @@ function buildUI(){
   on('rootSel',v=>{scL=+v;store.set('rootl',scL)});
   on('rootAcc',v=>{scA=scA===+v?0:+v;store.set('roota',scA)});
   const pickSc=id=>{ scId=id; store.set('sc',scId); store.set('sclast',Object.assign({},store.get('sclast',{}),{[catOf(id).id]:id})); };
-  on('scSel',v=>{ pickSc(scId); const c=CATS.find(x=>x.id===v), last=(store.get('sclast',{})||{})[v]; pickSc(c.items.some(x=>x[0]===last)?last:c.items[0][0]); });   // 묶음을 누르면 그 묶음에서 마지막에 본 종류
-  on('mdSel',v=>pickSc(v));
+  on('scSel',v=>{ if(scMix){ viewCat=CATS.find(x=>x.id===v); return; }   // 합치기 중: 묶음 버튼은 종류 줄만 바꿈 (고른 스케일은 그대로)
+    pickSc(scId); const c=CATS.find(x=>x.id===v), last=(store.get('sclast',{})||{})[v]; pickSc(c.items.some(x=>x[0]===last)?last:c.items[0][0]); });   // 묶음을 누르면 그 묶음에서 마지막에 본 종류
+  on('mdSel',v=>{ if(!scMix) return pickSc(v);
+    if(mixIds.includes(v)){ if(mixIds.length>1) mixIds=mixIds.filter(x=>x!==v); }   // 다시 누르면 빠짐 (마지막 하나는 안 빠짐)
+    else{ mixIds=mixIds.concat(v); if(mixIds.length>2) mixIds=mixIds.slice(1); }      // 세 번째를 누르면 먼저 고른 것이 빠짐
+    scId=mixIds[mixIds.length-1]; });
+  $('mixBtn').addEventListener('click',()=>{ stop(); scMix=!scMix; viewCat=null;
+    if(scMix) mixIds=[scId]; else{ scId=mixIds[mixIds.length-1]; store.set('sc',scId); }   // 끄면 마지막에 고른 스케일 하나만
+    render(); });
   on('fbPos',v=>{fbPos=+v;store.set('fbpos',fbPos)});
   on('fbLab',v=>{fbLab=v;store.set('fblab',fbLab)});
-  $('scaleRows').addEventListener('click',e=>{ if(e.target.closest('#hear')) hearScale(); });
+  $('scaleRows').addEventListener('click',e=>{ if(e.target.closest('#hear')) hearScale(); const h=e.target.closest('.hearMx'); if(h) hearMix(+h.dataset.j); });
   $('fb').addEventListener('click',async e=>{const g=e.target.closest('.fdot'); if(!g) return; stop(); audio(); await ready();
     const a=audio(); tone(+g.dataset.m,a.currentTime+0.02,1.4,0.85); g.classList.add('on'); setTimeout(()=>g.classList.remove('on'),450);});
   let rt; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{ if(tab==='scale'||tab==='arp') drawFB(); else if(tab==='tri') drawTri(); else if(tab==='voi') VOI.draw(); else if(tab==='find') FIND.draw(); else if(tab==='sfind') SFIND.draw(); },150)});
