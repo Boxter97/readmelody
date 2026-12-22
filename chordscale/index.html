@@ -313,6 +313,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .sfc .none{margin:0;color:var(--muted);font-size:16px}
 @media (max-width:720px){ .sfc .list{grid-template-columns:repeat(2,minmax(0,1fr))} .sfbtn{padding:8px 10px} .sfbtn b{font-size:16.5px} .sfbtn span{font-size:14px} #sfb{min-width:900px} #sfRoot{grid-template-columns:repeat(7,minmax(0,1fr))} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+@media (max-width:720px){ #posField{flex-wrap:wrap} #posField #myBoxBox{flex:0 0 100%;margin:8px 0 0} }   /* 박스 지정: 휴대폰은 포지션 아랫줄에 꽉 차게 */
 
 /* 맨 위 메뉴 (모든 페이지 공통) */
 .band .in{flex-wrap:wrap;row-gap:14px}
@@ -342,7 +343,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 #triRows{border-top:1.5px solid var(--line)}
 .scsel .seg button:disabled{opacity:.32;cursor:default}
 #cqSel button{min-width:64px}
-#trMultiBox,#vMultiBox,#mixBox,.scsel .seg.acc{margin-left:10px}
+#trMultiBox,#vMultiBox,#mixBox,#myBoxBox,.scsel .seg.acc{margin-left:10px}
 /* 스케일 합치기 (K 요청 2026-12-21): 두 스케일 공통 음 = 검정, 첫 스케일에만 = 파랑, 둘째 스케일에만 = 빨강 (보이싱 · 트라이어드 색과 같음) */
 #fb .fdot.mx0 .c{fill:var(--vc0);stroke:var(--vc0)} #fb .fdot.mx0 text{fill:#fff}
 #fb .fdot.mx1 .c{fill:var(--vc1);stroke:var(--vc1)} #fb .fdot.mx1 text{fill:#fff}
@@ -515,7 +516,7 @@ html[data-theme="dark"]{--vc0:#6C8CFF;--vc1:#FF6B6B;--vc2:#FFB020;--vc3:#40C057}
     <div class="fbctl" id="fbctl">
       <div class="field" id="posField"><span class="label">포지션</span><div class="seg" id="fbPos" role="group" aria-label="포지션">
         <button type="button" data-v="0">전체</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button>
-      </div></div>
+      </div><div class="seg" id="myBoxBox"><button type="button" id="myBoxBtn" aria-pressed="false">박스 지정</button><button type="button" id="myBoxClr">모두 지우기</button></div></div>
       <div class="field"><span class="label">표시</span><div class="seg" id="fbLab" role="group" aria-label="점에 쓸 글자">
         <button type="button" data-v="deg">도수</button><button type="button" data-v="name">음이름</button>
       </div><div class="seg" id="tenBox" hidden><button type="button" id="tenBtn" aria-pressed="false">텐션 보기</button></div></div>
@@ -672,6 +673,8 @@ let cInv=0;          // 베이스 (전위 · 분수코드, K 요청 2026-11-17 "
 let scId=store.get('sc','major'); if(!ALLSC.some(s=>s.id===scId)) scId='major';
 /* 스케일 합치기 (K 요청 2026-12-21 "메이저 펜타토닉 마이너 펜타토닉 누르면 두 개 스케일이 같이"): 켜면 종류를 두 개까지 고름. 세 번째를 누르면 먼저 고른 것이 빠짐. 기억 안 함 */
 let scMix=false, mixIds=[scId], viewCat=null;
+/* 박스 지정 (K 요청 2026-12-23 "내가 박스를 지정할 수 있게, 저장 이런 거 말고"): 켜고 지판 점을 누르면 그 음이 박스에 들어가고 다시 누르면 빠짐. 저장 안 함 */
+let myBox=null;
 const mixOn=()=>scMix&&mixIds.length===2;
 const MXS=()=>mixIds.map(id=>ALLSC.find(s=>s.id===id));
 const oldRoot=(key,minor,def)=>{ const v=store.get(key,null); return v>=0&&v<12&&v!==null?(minor?ROOTS_MIN:ROOTS_MAJ)[v]:def; };
@@ -864,10 +867,11 @@ function scaleModel(){
   if(mixOn()) return mixModel();
   const sc=SC(), r=scRoot(), map={}, dots=[];
   sc.iv.forEach(([k,s,d,blue],i)=>{ map[(r.pc+s)%12]={i,d,blue,root:s===0,name:krName(spell(r,k,s))}; });
-  const box=fbPos&&!scMix?scBoxes(sc,r.pc)[fbPos-1]:null;   // 합치기를 켜면 포지션 없이 전체
+  let box=fbPos&&!scMix?scBoxes(sc,r.pc)[fbPos-1]:null;   // 합치기를 켜면 포지션 없이 전체
+  if(myBox){ const fs=[...myBox].map(k=>+k.split('-')[1]); box=fs.length?{lo:Math.min(...fs),hi:Math.max(...fs),set:myBox}:{set:myBox,none:1}; }   // 박스 지정 중: 누른 점이 박스
   for(let st=0;st<6;st++) for(let f=0;f<=FRETS;f++){ const m=OPEN[st]+f, n=map[m%12]; if(!n) continue;
     dots.push({st,f,m,k:n.i,d:n.d,name:n.name,root:n.root,blue:n.blue,dim:box&&!box.set.has(st+'-'+f)}); }
-  return {dots,mutes:[],band:box};
+  return {dots,mutes:[],band:box&&!box.none?box:null};
 }
 function arpShape(i){            // 모양 하나: 근음 자리 + 칸(lo~hi) + 그 안의 음 자리
   const sh=ARSH[i], r=arR(), iv=QUAL[arQ].iv.concat(arTen?tensOf({q:arQ,iv:QUAL[arQ].iv}):[]);
@@ -1494,6 +1498,9 @@ function render(){
     const cat=scMix?(viewCat||catOf(mixIds[mixIds.length-1])):catOf(scId);
     $('mixBtn').setAttribute('aria-pressed',scMix);
     $('posField').hidden=scMix;   // 합치기 중에는 포지션 없음 (전체만)
+    if(scMix) myBox=null;
+    if(myBox) $('boxHint').textContent='박스 지정: 지판의 점을 누르면 박스에 들어가고, 다시 누르면 빠져요. 다른 포지션 번호를 누르거나 박스 지정을 다시 누르면 끝나요';
+    $('myBoxBtn').setAttribute('aria-pressed',!!myBox); $('myBoxClr').hidden=!myBox;
     $('scSel').innerHTML=CATS.map(x=>`<button type="button" data-v="${x.id}" aria-pressed="${x===cat}">${x.name}</button>`).join('');
     $('mdField').hidden=!scMix&&cat.items.length<2; $('mdSel').dataset.n=cat.items.length;   // 합치기 중에는 메이저도 종류 줄에서 고름
     $('mdSel').innerHTML=cat.items.map(([id,t])=>{ return `<button type="button" data-v="${id}" aria-pressed="${scMix?mixIds.includes(id):id===scId}">${t}</button>`; }).join('');
@@ -1510,7 +1517,7 @@ function render(){
     }
   }
   { const p5=$('fbPos').querySelector('[data-v="5"]'), dm=!isC&&!isT&&!isV&&!isF&&!isA&&!isS&&SC().dim; p5.hidden=!!dm; if(dm&&fbPos===5){ fbPos=4; store.set('fbpos',4); } }   // 디미니쉬는 포지션 4개
-  $('fbPos').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===fbPos));
+  $('fbPos').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!(myBox&&tab==='scale')&&+b.dataset.v===fbPos));   // 박스 지정 중엔 포지션 번호 안 켬
   $('fbLab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fbLab));
   if(!isC&&!isT&&!isV&&!isF&&!isS) drawFB();
 }
@@ -1603,10 +1610,17 @@ function buildUI(){
   $('mixBtn').addEventListener('click',()=>{ stop(); scMix=!scMix; viewCat=null;
     if(scMix) mixIds=[scId]; else{ scId=mixIds[mixIds.length-1]; store.set('sc',scId); }   // 끄면 마지막에 고른 스케일 하나만
     render(); });
-  on('fbPos',v=>{fbPos=+v;store.set('fbpos',fbPos)});
+  on('fbPos',v=>{myBox=null;fbPos=+v;store.set('fbpos',fbPos)});
+  $('myBoxBtn').addEventListener('click',()=>{ stop();
+    if(myBox) myBox=null;   // 끄면 원래 포지션 화면으로
+    else{ const b=fbPos?scBoxes(SC(),scRoot().pc)[fbPos-1]:null; myBox=new Set(b?b.set:[]); }   // 켜면 지금 고른 포지션에서 시작 (전체면 빈 박스)
+    render(); });
+  $('myBoxClr').addEventListener('click',()=>{ if(myBox){ myBox=new Set(); render(); } });
   on('fbLab',v=>{fbLab=v;store.set('fblab',fbLab)});
   $('scaleRows').addEventListener('click',e=>{ if(e.target.closest('#hear')) hearScale(); const h=e.target.closest('.hearMx'); if(h) hearMix(+h.dataset.j); });
-  $('fb').addEventListener('click',async e=>{const g=e.target.closest('.fdot'); if(!g) return; stop(); audio(); await ready();
+  $('fb').addEventListener('click',async e=>{const g=e.target.closest('.fdot'); if(!g) return;
+    if(myBox&&tab==='scale'){ const k=g.dataset.p; myBox.has(k)?myBox.delete(k):myBox.add(k); render(); if(!myBox.has(k)) return; }   // 박스 지정: 넣기/빼기
+    stop(); audio(); await ready();
     const a=audio(); tone(+g.dataset.m,a.currentTime+0.02,1.4,0.85); g.classList.add('on'); setTimeout(()=>g.classList.remove('on'),450);});
   let rt; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{ if(tab==='scale'||tab==='arp') drawFB(); else if(tab==='tri') drawTri(); else if(tab==='voi') VOI.draw(); else if(tab==='find') FIND.draw(); else if(tab==='sfind') SFIND.draw(); },150)});
 }
