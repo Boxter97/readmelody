@@ -529,14 +529,23 @@ html[data-theme="dark"] .metro.ny{--accent:#F0605F;--accent-soft:rgba(240,96,95,
 @media (prefers-reduced-motion:reduce){ #nyCoins .jig.surge{animation:none} }
 .metro.ny #bpm,.metro.ny .dial .unit{color:#fff}
 .metro.ny .dial .unit{font-weight:700}
-.metro.ny .dial .led line.on:nth-child(2n+1){stroke:var(--accent)}
-.metro.ny .dial .led line.on:nth-child(2n){stroke:var(--nygold)}
 /* 시작 버튼 = 금화 (컴퓨터는 마우스를 대면 숫자 자리에 크게 ▶ — 원래 다이얼과 같은 동작) */
 .metro.ny .dial .playic{background:radial-gradient(circle at 40% 30%,#FFE08A 0%,#F2C230 50%,#D99A1C 100%);box-shadow:0 0 0 2px #9A5F0C,0 4px 10px rgba(80,10,16,.35)}
 .metro.ny .dial .playic svg,html[data-theme="dark"] .metro.ny .dial .playic svg{fill:#7E101B!important;filter:none}
 .metro.ny .dial .bigic,html[data-theme="dark"] .metro.ny .dial .bigic{background:radial-gradient(circle at 40% 30%,#FFE08A 0%,#F2C230 50%,#D99A1C 100%);box-shadow:0 0 0 3px #9A5F0C,inset 0 0 0 9px rgba(255,255,255,.28),0 8px 20px rgba(80,10,16,.35);backdrop-filter:none;-webkit-backdrop-filter:none;width:44%;height:44%;top:56%}
 .metro.ny .dial .bigic svg,html[data-theme="dark"] .metro.ny .dial .bigic svg{fill:#7E101B!important;filter:none}
 @media (hover:hover) and (pointer:fine){ .metro.ny .dial:has(.dialplay:hover) .bpmbox{opacity:0} }
+/* 속도 바꾸는 곳도 복주머니에 맞게 (K 요청 2027-01-02): 바깥 눈금 = 금 구슬 줄 + 지금 빠르기에 엽전, − · + 와 60~140 = 붉은 끈에 꿴 엽전 */
+.metro.ny .dial .led line,.metro.ny .dial .led line.on:nth-child(n){stroke-width:9.5;stroke-dasharray:.01 100;stroke-dashoffset:-8}
+.metro.ny .dial .led line{stroke:#E6DFD2} html[data-theme="dark"] .metro.ny .dial .led line{stroke:#353A44}
+.metro.ny .dial .led line.on:nth-child(n){stroke:#EBB02F}
+.metro.ny .dial .knob{display:inline;r:14px;fill:url(#nyCoinP);stroke:#8A5508;stroke-width:2.4;filter:drop-shadow(0 2px 3px rgba(80,40,0,.35))}
+.metro.ny .dial .round{width:54px;height:54px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2233.5%22 r=%2229%22 fill=%22%238A5508%22/%3E%3Ccircle cx=%2232%22 cy=%2231%22 r=%2229%22 fill=%22%23F2BC38%22 stroke=%22%238A5508%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2232%22 cy=%2231%22 r=%2223.5%22 fill=%22%23F9D36B%22 stroke=%22%238A5508%22 stroke-width=%221.8%22/%3E%3C/svg%3E") center/100% 100% no-repeat;color:#7E101B;font-weight:700}
+.metro.ny .presets{position:relative;gap:10px;padding:0;background:none}
+.metro.ny .presets::before{content:"";position:absolute;left:-16px;right:-16px;top:50%;height:5px;margin-top:-3px;border-radius:3px;background:#C62835}
+.metro.ny .presets button,html[data-theme="dark"] .metro.ny .presets button{position:relative;width:62px;height:62px;min-width:0;min-height:0;padding:0 0 3px;border-radius:50%;font-size:19px;font-weight:700;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2233.5%22 r=%2229%22 fill=%22%23B9924F%22/%3E%3Ccircle cx=%2232%22 cy=%2231%22 r=%2229%22 fill=%22%23F5E6C4%22 stroke=%22%23B9924F%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2232%22 cy=%2231%22 r=%2223.5%22 fill=%22%23FFF7E6%22 stroke=%22%23B9924F%22 stroke-width=%221.8%22/%3E%3C/svg%3E") center/100% 100% no-repeat;color:#6B4A1C;box-shadow:none}
+.metro.ny .presets button[aria-pressed="true"],html[data-theme="dark"] .metro.ny .presets button[aria-pressed="true"]{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2233.5%22 r=%2229%22 fill=%22%238A5508%22/%3E%3Ccircle cx=%2232%22 cy=%2231%22 r=%2229%22 fill=%22%23F2BC38%22 stroke=%22%238A5508%22 stroke-width=%222.6%22/%3E%3Ccircle cx=%2232%22 cy=%2231%22 r=%2223.5%22 fill=%22%23F9D36B%22 stroke=%22%238A5508%22 stroke-width=%221.8%22/%3E%3C/svg%3E") center/100% 100% no-repeat;color:#7E101B;font-weight:800;box-shadow:0 0 0 3px #C62835}
+@media (max-width:720px){ .metro.ny .presets{gap:7px} .metro.ny .presets::before{left:-6px;right:-6px} .metro.ny .presets button,html[data-theme="dark"] .metro.ny .presets button{width:56px;height:56px;font-size:18px} }
 /* 박 점 = 작은 복주머니: 강박 빨강 · 보통 금색 (꺼져 있을 땐 연하게) */
 .metro.ny .beats i:not(.sub){width:30px;height:32px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 64%22%3E%3Cg stroke=%22%23C9A561%22 stroke-width=%223%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M14 8 Q22 2 30 6 Q38 2 46 8 L39 20 H21 Z%22 fill=%22%23FFF6E2%22/%3E%3Cpath d=%22M21 21 C4 28 2 48 9 55 C15 62 45 62 51 55 C58 48 56 28 39 21 Z%22 fill=%22%23FFF6E2%22/%3E%3Cpath d=%22M19 20.5 H41%22 stroke-width=%227%22/%3E%3Cpath d=%22M19 20.5 H41%22 stroke=%22%23F3DDA8%22 stroke-width=%223.6%22/%3E%3Ccircle cx=%2230%22 cy=%2241%22 r=%228%22 fill=%22%23F3DDA8%22 stroke-width=%222.2%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
 .metro.ny .beats i.mid{width:33px;height:35px}
@@ -574,6 +583,7 @@ html[data-theme="dark"] .metro.ny .beats i:not(.on):not(.sub){opacity:.6}
     <div class="dial" id="dial">
       <svg viewBox="0 0 300 300" aria-hidden="true">
         <defs>
+          <pattern id="nyCoinP" width="1" height="1" patternContentUnits="objectBoundingBox"><rect width="1" height="1" fill="#F5C445"/><rect x=".34" y=".34" width=".32" height=".32" fill="#8A5508"/></pattern>
           <clipPath id="dialIn"><circle cx="150" cy="150" r="116"/></clipPath>
           <linearGradient id="dialArc" x1="0" y1="1" x2="1" y2="0"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient>
           <linearGradient id="dialFill" x1="0" y1="0" x2="0" y2="1"><stop class="s2" offset="0" stop-opacity=".42"/><stop class="s1" offset=".6" stop-opacity=".16"/></linearGradient>
@@ -685,7 +695,7 @@ function audio(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioConte
 const SOUNDS=[['wood','우드'],['beep','비프'],['hihat','하이햇'],['bell','벨']];   /* 벨: K 요청 2026-11-25 (크리스마스) */
    // 모두 브라우저에서 합성 (파일 없음)
 try{ localStorage.removeItem('mt-sound'); }catch(e){}   /* 들어올 때마다 설정은 처음으로 — 스위치 · 연습 기록만 기억 (K 요청 2026-11-21) */
-let sound=(()=>{ try{ const v=localStorage.getItem('mt-sound'); return SOUNDS.some(x=>x[0]===v)?v:'wood'; }catch(e){ return 'wood'; } })();
+let sound=(()=>{ try{ const v=localStorage.getItem('mt-sound'); return SOUNDS.some(x=>x[0]===v)?v:'beep'; }catch(e){ return 'beep'; } })();   /* 처음 소리 = 비프 (K 요청 2027-01-02, 예전엔 우드) */
 let noiseBuf=null;
 function noise(){ if(!noiseBuf){ noiseBuf=ctx.createBuffer(1,ctx.sampleRate*0.3,ctx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; } const n=ctx.createBufferSource(); n.buffer=noiseBuf; return n; }
 function env(g,t,peak,len){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+len); }
