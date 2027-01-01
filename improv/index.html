@@ -58,6 +58,7 @@ h1.logo{font-family:var(--f-disp);font-weight:400;font-size:36px;letter-spacing:
 .pcard .tag{align-self:flex-start;padding:1px 10px;border-radius:999px;background:var(--tile);color:var(--muted);font-size:14px;font-weight:700;line-height:1.6}
 .pcard .name{font-weight:700;font-size:20px;line-height:1.3;margin-top:4px;word-break:keep-all}
 .pcard .sub{font-size:15.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .sub.wrap2{white-space:normal;word-break:keep-all}   /* 휴대폰에서 잘리지 않고 두 줄로 (Blue Bossa의 Key Change) */
 .pcard[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 8px 20px var(--accent-glow)}
 .pcard[aria-pressed="true"] .tag{background:var(--accent);color:var(--bg)}
 .lvdesc{font-size:16px;color:var(--muted);margin-top:-4px}
@@ -437,7 +438,7 @@ const PROGS=[
      {name:'마이너 펜타토닉',sub:'처음엔 이것 하나로',iv:[[0,0,'1'],[2,3,'♭3'],[3,5,'4'],[4,7,'5'],[6,10,'♭7']]}],
    hint:'내추럴 마이너 하나로 거의 다 칠 수 있어요. Ⅴ7 마디에서는 하모닉 마이너로 바꾸고, 반음씩 내려가는 21~22마디는 구성음 보기를 켜고 코드톤을 노려 보세요'},
   /* 블루 보사 · 테이크 디 A 트레인 (K 요청 2027-01-02, K가 준 백킹 코드표 그대로, 처음 키 Cm · C) — 12키 */
-  {id:'bossa',part:'jazz',name:'Blue Bossa',tag:'16마디',minor:true,key:'Eb',sub:'Minor 251 · Major 251',
+  {id:'bossa',part:'jazz',name:'Blue Bossa',tag:'16마디',minor:true,key:'Eb',sub:'Minor 251 · Major 251 · Key Change',subWrap:1,
    desc:'Blue Bossa — 마이너 251(Ⅱø7 Ⅴ7 Ⅰm6)로 돌다가 9~12마디만 반음 위 메이저 251(♭Ⅲm7 ♭Ⅵ7 ♭ⅡM7)로 가는 보사노바',
    bars:()=>{const Im7=C_(0,'m7','Ⅰm7'),IVm=C_(3,'m6','Ⅳm6'),II=C_(1,'m7♭5','Ⅱø7'),V=C_(4,'7','Ⅴ7'),I6=C_(0,'m6','Ⅰm6'),
      bIIIm=C_(2,'m7','♭Ⅲm7'),bVI=C_(5,'7','♭Ⅵ7'),bII=C_(1,'maj7','♭ⅡM7',-1);
@@ -866,7 +867,7 @@ function setFocus(on){
 function fresh(){ stop(); song=makeSong(); updateMeta(); render(); renderScales(); updBacking(); }
 function buildUI(){
   $('parts').innerHTML=PARTS.map(([v,n])=>PROGS.some(p=>p.part===v)?`<button type="button" data-v="${v}">${n}</button>`:`<button type="button" data-v="${v}" disabled>${n}<small>준비 중</small></button>`).join('');
-  const drawProgs=()=>{ $('progs').innerHTML=PROGS.filter(p=>p.part===P().part).map(p=>`<button type="button" class="pcard" data-v="${p.id}"><span class="tag">${p.tag}</span><span class="name">${p.name}</span><span class="sub">${p.sub}</span></button>`).join(''); };
+  const drawProgs=()=>{ $('progs').innerHTML=PROGS.filter(p=>p.part===P().part).map(p=>`<button type="button" class="pcard" data-v="${p.id}"><span class="tag">${p.tag}</span><span class="name">${p.name}</span><span class="sub${p.subWrap?' wrap2':''}">${p.sub}</span></button>`).join(''); };
   KEY_GROUPS.forEach((g,i)=>{ const b=document.createElement('div'); b.className='seg'+(i?' krow':' kc'); b.id='keys'+i;
     if(i) $('keys').querySelector('.krows').appendChild(b); else $('keys').prepend(b);
     g.forEach(v=>{ const x=document.createElement('button'); x.type='button'; x.dataset.v=v; b.appendChild(x); }); });
