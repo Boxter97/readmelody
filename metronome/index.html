@@ -529,6 +529,10 @@ html[data-theme="dark"] .metro.ny{--accent:#F0605F;--accent-soft:rgba(240,96,95,
 @media (prefers-reduced-motion:reduce){ #nyCoins .jig.surge{animation:none} }
 .metro.ny #bpm,.metro.ny .dial .unit{color:#fff}
 .metro.ny .dial .unit{font-weight:700}
+/* 세 자리 숫자도 주머니 안에 (K 2027-01-02 "글씨 튀어나온 거 맞춰줘"): 숫자를 줄이고 매듭 아래로 내림 */
+.metro.ny #bpm{font-size:clamp(70px,19vw,90px);font-weight:400}
+.metro.ny .dial .bpmbox{margin-top:30px}
+@media (max-width:720px),(hover:none){ .metro.ny .dial .bpmbox{margin-top:58px} }
 /* 시작 버튼 = 금화 (컴퓨터는 마우스를 대면 숫자 자리에 크게 ▶ — 원래 다이얼과 같은 동작) */
 .metro.ny .dial .playic{background:radial-gradient(circle at 40% 30%,#FFE08A 0%,#F2C230 50%,#D99A1C 100%);box-shadow:0 0 0 2px #9A5F0C,0 4px 10px rgba(80,10,16,.35)}
 .metro.ny .dial .playic svg,html[data-theme="dark"] .metro.ny .dial .playic svg{fill:#7E101B!important;filter:none}
