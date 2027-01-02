@@ -786,11 +786,11 @@ const at=(c,t,fn)=>timers.push(setTimeout(fn,Math.max(0,(t-c.currentTime)*1000))
 /* ---------- 지판 ---------- */
 const OPEN=[40,45,50,55,59,64], FRETS=15;
 /* 포지션 = 펜타토닉 박스 1~5 (즉흥연주와 같음). 펜타토닉이 아닌 음은 그 박스 칸 안에 있는 자리에 넣음 */
-/* 메이저 1포지션 (K 요청 2026-12-21 "7부터 시작하지 말고 7 빼, 1부터"): 6번 · 1번 줄의 근음 왼쪽 7을 빼고 근음부터. 메이저 스케일만 (모드 · 아이오니안은 그대로) */
+/* 메이저 1포지션 (K 요청 2026-12-21 "7부터 시작하지 말고 7 빼, 1부터"): 6번 줄의 근음 왼쪽 7을 빼고 근음부터. 1번 줄 7은 다시 넣음 (K 2027-01-03). 메이저 스케일만 (모드 · 아이오니안은 그대로) */
 function scBoxes(sc,rpc){
   const bx=fbBoxes(sc,rpc); if(sc.id!=='major') return bx;
   const b=bx[0], pcOf=(st,f)=>((OPEN[st]+f-rpc)%12+12)%12, set=new Set(b.set);
-  [0,5].forEach(st=>{ const fs=[...set].filter(k=>+k.split('-')[0]===st).map(k=>+k.split('-')[1]), rf=fs.filter(f=>pcOf(st,f)===0);
+  [0].forEach(st=>{ const fs=[...set].filter(k=>+k.split('-')[0]===st).map(k=>+k.split('-')[1]), rf=fs.filter(f=>pcOf(st,f)===0);
     if(rf.length) fs.forEach(f=>{ if(pcOf(st,f)===11&&f<Math.min(...rf)) set.delete(st+'-'+f); }); });
   const fs=[...set].map(k=>+k.split('-')[1]);
   bx[0]={lo:Math.min(...fs),hi:Math.max(...fs),set}; return bx;
