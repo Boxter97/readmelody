@@ -442,6 +442,25 @@ html[data-theme="dark"]{--vc0:#6C8CFF;--vc1:#FF6B6B;--vc2:#FFB020;--vc3:#40C057}
   .minis{gap:10px}
 }
 </style>
+<style>
+/* 이어 보기 (K 요청 2027-01-03): 포지션을 위에서 아래로 쌓아서 보여 줌 (겹치는 자리 칸은 K가 뺌) */
+#lkWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lk{display:flex;min-width:960px}
+.lklab{position:sticky;left:0;z-index:2;flex:0 0 72px;background:var(--bg)}
+.lklab div{position:absolute;left:0;width:58px;border-radius:12px;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.lklab b{font-size:30px;line-height:1.1} .lklab span{font-size:14px;font-weight:700}
+#lk{display:block;flex:1;min-width:0;height:auto}
+#lk .fstr{stroke:var(--muted)} #lk .ffret{stroke:var(--line);stroke-width:2} #lk .fnut{stroke:var(--ink);stroke-width:5}
+#lk .fmark{fill:var(--line)} #lk .fnum{fill:var(--muted);font-size:15px;font-weight:700;text-anchor:middle;font-family:var(--f-body)}
+#lk .fdot{cursor:pointer} #lk .fdot .c{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+#lk .fdot text{fill:var(--ink);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:var(--f-body);pointer-events:none} #lk .fdot text.sm{font-size:12px;letter-spacing:-.5px}
+#lk .fdot.blue .c{fill:var(--accent-soft);stroke:var(--accent)} #lk .fdot.blue text{fill:var(--accent)}
+#lk .fdot.root .c{fill:var(--accent);stroke:var(--accent)} #lk .fdot.root text{fill:var(--bg)}
+#lk .fdot.on .c{fill:var(--ink);stroke:var(--ink)} #lk .fdot.on text{fill:var(--bg)}
+#linkBox{margin-left:10px}
+@media (max-width:720px){ .lklab{flex-basis:56px} .lklab div{width:46px} .lklab span{font-size:13px} .lk{min-width:0}
+  #posField{flex-wrap:wrap} #posField #fbPos{flex:1 1 calc(100% - 70px)} #posField #fbPos button:first-child{white-space:nowrap;padding:8px 2px;letter-spacing:-.5px} #posField #linkBox,#posField #myBoxBox{margin:0!important;flex:1 1 40%} }
+</style>
 </head>
 <body class="ads-off">
 <div class="band"><div class="in">
@@ -516,7 +535,7 @@ html[data-theme="dark"]{--vc0:#6C8CFF;--vc1:#FF6B6B;--vc2:#FFB020;--vc3:#40C057}
     <div class="fbctl" id="fbctl">
       <div class="field" id="posField"><span class="label">포지션</span><div class="seg" id="fbPos" role="group" aria-label="포지션">
         <button type="button" data-v="0">전체</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button>
-      </div><div class="seg" id="myBoxBox"><button type="button" id="myBoxBtn" aria-pressed="false">박스 지정</button><button type="button" id="myBoxClr">모두 지우기</button></div></div>
+      </div><div class="seg" id="linkBox"><button type="button" id="linkBtn" aria-pressed="false">이어 보기</button></div><div class="seg" id="myBoxBox"><button type="button" id="myBoxBtn" aria-pressed="false">박스 지정</button><button type="button" id="myBoxClr">모두 지우기</button></div></div>
       <div class="field"><span class="label">표시</span><div class="seg" id="fbLab" role="group" aria-label="점에 쓸 글자">
         <button type="button" data-v="deg">도수</button><button type="button" data-v="name">음이름</button>
       </div><div class="seg" id="tenBox" hidden><button type="button" id="tenBtn" aria-pressed="false">텐션 보기</button></div></div>
@@ -529,6 +548,7 @@ html[data-theme="dark"]{--vc0:#6C8CFF;--vc1:#FF6B6B;--vc2:#FFB020;--vc3:#40C057}
     </div>
     <div id="boardArea">
       <div class="fbwrap" id="fbWrap"><svg id="fb" role="img" aria-label="기타 지판"></svg></div>
+      <div id="lkWrap" hidden><div class="lk"><div class="lklab" id="lkLab"></div><svg id="lk" role="img" aria-label="포지션 이어 보기"></svg></div></div>
       <div class="scrollhint" id="fbHint" hidden>← 지판을 옆으로 밀어서 보세요 →</div>
     </div>
     <div class="minis" id="minis" hidden></div>
@@ -674,7 +694,7 @@ let scId=store.get('sc','major'); if(!ALLSC.some(s=>s.id===scId)) scId='major';
 /* 스케일 합치기 (K 요청 2026-12-21 "메이저 펜타토닉 마이너 펜타토닉 누르면 두 개 스케일이 같이"): 켜면 종류를 두 개까지 고름. 세 번째를 누르면 먼저 고른 것이 빠짐. 기억 안 함 */
 let scMix=false, mixIds=[scId], viewCat=null;
 /* 박스 지정 (K 요청 2026-12-23 "내가 박스를 지정할 수 있게, 저장 이런 거 말고"): 켜고 지판 점을 누르면 그 음이 박스에 들어가고 다시 누르면 빠짐. 저장 안 함 */
-let myBox=null;
+let myBox=null, linkOn=false;
 const mixOn=()=>scMix&&mixIds.length===2;
 const MXS=()=>mixIds.map(id=>ALLSC.find(s=>s.id===id));
 const oldRoot=(key,minor,def)=>{ const v=store.get(key,null); return v>=0&&v<12&&v!==null?(minor?ROOTS_MIN:ROOTS_MAJ)[v]:def; };
@@ -759,7 +779,7 @@ async function ready(){ try{ await Promise.race([loadSamples(),new Promise(r=>se
 function stop(){
   timers.forEach(clearTimeout); timers=[];
   nodes.forEach(hush); nodes=[];
-  document.querySelectorAll('.note.on,#fb .fdot.on,#ffb .fdot.on').forEach(n=>n.classList.remove('on'));
+  document.querySelectorAll('.note.on,#fb .fdot.on,#lk .fdot.on,#ffb .fdot.on').forEach(n=>n.classList.remove('on'));
 }
 const at=(c,t,fn)=>timers.push(setTimeout(fn,Math.max(0,(t-c.currentTime)*1000)));
 
@@ -896,7 +916,57 @@ function arpModel(){
     dots.push({st,f,m,k:n.i,d:n.d,name:n.name,root:n.root,ten:n.ten,dim:box&&!box.set.has(st+'-'+f)}); }   // 모양을 고르면 나머지는 흐리게 (스케일 포지션과 같게)
   return {dots,mutes:[],band:box};
 }
+/* 이어 보기: 포지션을 프렛이 낮은 쪽 → 높은 쪽으로 이어지게 놓음 (한 옥타브 위로 올려서 맞춤) */
+function linkModel(){
+  const bx=scBoxes(SC(),scRoot().pc), N=bx.length, up=(b,d)=>({lo:b.lo+d,hi:b.hi+d,set:new Set([...b.set].map(k=>{ const [a,f]=k.split('-').map(Number); return a+'-'+(f+d); }))});
+  const chain=s0=>{ const out=[]; for(let j=0;j<N;j++){ const no=(s0+j)%N; let b=bx[no];
+      if(j){ const p=out[j-1]; let best=null; for(const d of [-12,0,12,24]){ if(b.lo+d<=p.lo) continue; if(!best||b.lo+d<best.lo) best=up(b,d); } b=best; }
+      else if(b.lo>=12) b=up(b,-12);
+      b.no=no+1; out.push(b); } return out; };
+  let c=chain(0);
+  if(Math.max(...c.map(b=>b.hi))>17){ const all=bx.map((_,i)=>chain(i)); c=all.sort((a,b)=>Math.max(...a.map(x=>x.hi))-Math.max(...b.map(x=>x.hi)))[0]; }
+  return {c};
+}
+/* 휴대폰: 포지션마다 자기 자리만 잘라서 화면에 꽉 차게 (옆으로 밀지 않게). */
+function drawLinkM(c,map){
+  const WD=Math.max(260,$('lkWrap').clientWidth-56), T=24, G=36, P=5*G+84, H=P*c.length-14; let h='';
+  c.forEach((b,i)=>{ const A=Math.max(0,b.lo-1), n=b.hi-A, X0=b.lo===0?40:6, W=(WD-6-X0)/n, y=i*P+T, fx=f=>f===0?18:X0+(f-A-.5)*W, sy=st=>y+(5-st)*G;
+    for(let f=A+1;f<=b.hi;f++){ const m=f%12, X=fx(f);
+      if([3,5,7,9].includes(m)) h+=`<circle class="fmark" cx="${X}" cy="${y+2.5*G}" r="7"/>`;
+      if(m===0) h+=`<circle class="fmark" cx="${X}" cy="${y+1.5*G}" r="7"/><circle class="fmark" cx="${X}" cy="${y+3.5*G}" r="7"/>`;
+      h+=`<line class="ffret" x1="${X0+(f-A)*W}" y1="${y}" x2="${X0+(f-A)*W}" y2="${y+5*G}"/><text class="fnum" x="${X}" y="${y+5*G+40}">${f}</text>`; }
+    for(let st=0;st<6;st++) h+=`<line class="fstr" x1="${X0}" y1="${sy(st)}" x2="${X0+n*W}" y2="${sy(st)}" stroke-width="${(2.5-st*.3).toFixed(1)}"/>`;
+    h+=`<line class="${A?'ffret':'fnut'}" x1="${X0}" y1="${y-1}" x2="${X0}" y2="${y+5*G+1}"/>`;
+    b.set.forEach(k=>{ const [st,f]=k.split('-').map(Number), m=OPEN[st]+f, q=map[m%12], t=fbLab==='name'?q.name:q.d;
+      h+=`<g class="fdot${q.root?' root':q.blue?' blue':''}" data-m="${m}" data-k="${q.i}" data-p="${i}-${st}-${f}" transform="translate(${fx(f)} ${sy(st)})"><circle class="c" r="15.5"/><text${t.length>2?' class="sm"':''}>${t}</text></g>`; });
+  });
+  const svg=$('lk'); svg.setAttribute('viewBox',`0 0 ${WD} ${H}`); svg.innerHTML=h; $('fbHint').hidden=true;
+  $('lkLab').innerHTML=c.map((b,i)=>`<div style="top:${(i*P+T-16)/H*100}%;height:${(5*G+32)/H*100}%"><b>${b.no}</b><span>포지션</span></div>`).join('');
+}
+function drawLink(){
+  const {c}=linkModel(), sc=SC(), r=scRoot(), map={};
+  sc.iv.forEach(([k,s,d,blue],i)=>{ map[(r.pc+s)%12]={i,d,blue,root:s===0,name:krName(spell(r,k,s))}; });
+  const mn=Math.min(...c.map(b=>b.lo)), mx=Math.max(...c.map(b=>b.hi)), A=mn<=2?0:mn-2, B=mx+1, n=B-A;   // 보이는 프렛: A+1 ~ B
+  if(window.innerWidth<=720) return drawLinkM(c,map);
+  const X0=A?8:44, W=(892-X0)/n, T=30, G=36, P=5*G+92, WD=900, H=P*c.length-14;
+  const fx=f=>f===0?20:X0+(f-A-.5)*W, sy=(i,st)=>i*P+T+(5-st)*G;
+  let h='';
+  c.forEach((b,i)=>{ const y=i*P+T;
+    for(let f=A+1;f<=B;f++){ const m=f%12, X=fx(f);
+      if([3,5,7,9].includes(m)) h+=`<circle class="fmark" cx="${X}" cy="${y+2.5*G}" r="7"/>`;
+      if(m===0) h+=`<circle class="fmark" cx="${X}" cy="${y+1.5*G}" r="7"/><circle class="fmark" cx="${X}" cy="${y+3.5*G}" r="7"/>`;
+      h+=`<line class="ffret" x1="${X0+(f-A)*W}" y1="${y}" x2="${X0+(f-A)*W}" y2="${y+5*G}"/><text class="fnum" x="${X}" y="${y+5*G+38}">${f}</text>`; }
+    for(let st=0;st<6;st++) h+=`<line class="fstr" x1="${X0}" y1="${sy(i,st)}" x2="${X0+n*W}" y2="${sy(i,st)}" stroke-width="${(2.5-st*.3).toFixed(1)}"/>`;
+    h+=`<line class="${A?'ffret':'fnut'}" x1="${X0}" y1="${y-1}" x2="${X0}" y2="${y+5*G+1}"/>`;
+    b.set.forEach(k=>{ const [st,f]=k.split('-').map(Number), m=OPEN[st]+f, q=map[m%12], t=fbLab==='name'?q.name:q.d;
+      h+=`<g class="fdot${q.root?' root':q.blue?' blue':''}" data-m="${m}" data-k="${q.i}" data-p="${i}-${st}-${f}" transform="translate(${fx(f)} ${sy(i,st)})"><circle class="c" r="15.5"/><text${t.length>2?' class="sm"':''}>${t}</text></g>`; });
+  });
+  const svg=$('lk'); svg.setAttribute('viewBox',`0 0 ${WD} ${H}`); svg.innerHTML=h;
+  $('lkLab').innerHTML=c.map((b,i)=>`<div style="top:${(i*P+T-16)/H*100}%;height:${(5*G+32)/H*100}%"><b>${b.no}</b><span>포지션</span></div>`).join('');
+  $('fbHint').hidden=$('lkWrap').scrollWidth<=$('lkWrap').clientWidth+2;
+}
 function drawFB(){
+  const lk=tab==='scale'&&linkOn&&!scMix; $('lkWrap').hidden=!lk; $('fbWrap').hidden=lk; if(lk) return drawLink();
   const md=tab==='arp'?arpModel():scaleModel(), NF=tab==='arp'?AFR:FRETS;
   const X0=50, W=58, T=28, G=36, H=T+5*G+48, WD=X0+NF*W+16;
   const fx=f=>f===0?24:X0+(f-.5)*W, sy=st=>T+(5-st)*G;
@@ -1500,7 +1570,8 @@ function render(){
     $('posField').hidden=scMix;   // 합치기 중에는 포지션 없음 (전체만)
     if(scMix) myBox=null;
     if(myBox) $('boxHint').textContent='박스 지정: 지판의 점을 누르면 박스에 들어가고, 다시 누르면 빠져요. 다른 포지션 번호를 누르거나 박스 지정을 다시 누르면 끝나요';
-    $('myBoxBtn').setAttribute('aria-pressed',!!myBox); $('myBoxClr').hidden=!myBox;
+    $('myBoxBtn').setAttribute('aria-pressed',!!myBox); $('linkBtn').setAttribute('aria-pressed',linkOn);
+    if(linkOn&&!scMix) $('boxHint').textContent='이어 보기: 포지션을 위에서 아래로 차례로 모두 보여요'; $('myBoxClr').hidden=!myBox;
     $('scSel').innerHTML=CATS.map(x=>`<button type="button" data-v="${x.id}" aria-pressed="${x===cat}">${x.name}</button>`).join('');
     $('mdField').hidden=!scMix&&cat.items.length<2; $('mdSel').dataset.n=cat.items.length;   // 합치기 중에는 메이저도 종류 줄에서 고름
     $('mdSel').innerHTML=cat.items.map(([id,t])=>{ return `<button type="button" data-v="${id}" aria-pressed="${scMix?mixIds.includes(id):id===scId}">${t}</button>`; }).join('');
@@ -1517,7 +1588,7 @@ function render(){
     }
   }
   { const p5=$('fbPos').querySelector('[data-v="5"]'), dm=!isC&&!isT&&!isV&&!isF&&!isA&&!isS&&SC().dim; p5.hidden=!!dm; if(dm&&fbPos===5){ fbPos=4; store.set('fbpos',4); } }   // 디미니쉬는 포지션 4개
-  $('fbPos').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!(myBox&&tab==='scale')&&+b.dataset.v===fbPos));   // 박스 지정 중엔 포지션 번호 안 켬
+  $('fbPos').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!((myBox||linkOn)&&tab==='scale')&&+b.dataset.v===fbPos));   // 박스 지정 중엔 포지션 번호 안 켬
   $('fbLab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fbLab));
   if(!isC&&!isT&&!isV&&!isF&&!isS) drawFB();
 }
@@ -1551,6 +1622,14 @@ async function hearScale(){
   if(tab==='arp') return hearArp();
   stop(); audio(); await ready();
   const a=audio(), sc=SC(), r=scRoot(), base=40+((r.pc-4)%12+12)%12;   // 6번 줄에서 가장 낮은 근음부터
+  if(linkOn&&!scMix){                       // 이어 보기: 맨 위 포지션부터 차례로, 포지션마다 낮은 음 → 높은 음
+    const st3=0.24; let t=a.currentTime+0.08;
+    linkModel().c.forEach((b,i)=>{ const seen=new Set();
+      [...b.set].map(x=>x.split('-').map(Number)).map(([st,f])=>[OPEN[st]+f,st,f]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).filter(x=>!seen.has(x[0])&&seen.add(x[0]))
+        .forEach(([m,st,f])=>{ tone(m,t,st3*1.8,0.8); at(a,t,()=>{ const g=document.querySelector('#lk .fdot[data-p="'+i+'-'+st+'-'+f+'"]'); light(g?+g.dataset.k:-1); document.querySelectorAll('#lk .fdot').forEach(x=>x.classList.toggle('on',x===g)); }); t+=st3; });
+      t+=0.35; });
+    at(a,t,()=>{ light(-1); document.querySelectorAll('#lk .fdot.on').forEach(x=>x.classList.remove('on')); }); return;
+  }
   if(fbPos&&!scMix){                        // 포지션: 그 박스 안에서 낮은 음 → 높은 음 → 다시 내려옴
     const box=scBoxes(sc,r.pc)[fbPos-1], seen=new Set(), ok=new Set(sc.iv.map(x=>(r.pc+x[1])%12));
     const up=[...box.set].map(x=>x.split('-').map(Number)).map(([st,f])=>[OPEN[st]+f,st,f]).filter(x=>ok.has(x[0]%12))
@@ -1610,8 +1689,10 @@ function buildUI(){
   $('mixBtn').addEventListener('click',()=>{ stop(); scMix=!scMix; viewCat=null;
     if(scMix) mixIds=[scId]; else{ scId=mixIds[mixIds.length-1]; store.set('sc',scId); }   // 끄면 마지막에 고른 스케일 하나만
     render(); });
-  on('fbPos',v=>{myBox=null;fbPos=+v;store.set('fbpos',fbPos)});
-  $('myBoxBtn').addEventListener('click',()=>{ stop();
+  on('fbPos',v=>{myBox=null;linkOn=false;fbPos=+v;store.set('fbpos',fbPos)});
+  $('linkBtn').addEventListener('click',()=>{ stop(); linkOn=!linkOn; myBox=null; render(); });
+  $('lk').addEventListener('click',async e=>{const g=e.target.closest('.fdot'); if(!g) return; stop(); audio(); await ready(); const a=audio(); tone(+g.dataset.m,a.currentTime+0.02,1.4,0.85); g.classList.add('on'); setTimeout(()=>g.classList.remove('on'),450);});
+  $('myBoxBtn').addEventListener('click',()=>{ stop(); linkOn=false;
     if(myBox) myBox=null;   // 끄면 원래 포지션 화면으로
     else{ const b=fbPos?scBoxes(SC(),scRoot().pc)[fbPos-1]:null; myBox=new Set(b?b.set:[]); }   // 켜면 지금 고른 포지션에서 시작 (전체면 빈 박스)
     render(); });
